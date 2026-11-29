@@ -1,8 +1,8 @@
 export default function AnnouncementBar({ text }) {
   if (!text) return null;
   return (
-    <div className="sb2 sb-announce">
+    <section className="sb2 sb-announce" aria-label="Announcement">
       <p>{text}</p>
-    </div>
+    </section>
   );
 }

@@ -79,3 +79,4 @@
 .sb-contentpage h1 { margin-top: 0; }
 .sb-contentpage p { line-height: 1.7; white-space: pre-line; }
 .sb-contentpage ul { line-height: 1.7; padding-left: var(--sb-space-5, 24px); }
+.sb-radiorow { border: 0; margin: 0; padding: 0; display: flex; gap: var(--sb-space-5); flex-wrap: wrap; align-items: center; }

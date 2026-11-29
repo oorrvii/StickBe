@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Heart } from "lucide-react";
+import { useBump } from "../site/motion.js";
 import FitImage from "../site/FitImage.jsx";
 import { itemImage, isAvailable, priceInfo, stockNote } from "./shopLogic.js";
 
@@ -7,6 +9,8 @@ export default function ProductTile({ item, discountPercent, inWishlist, onToggl
   const price = priceInfo(item, discountPercent);
   const note = stockNote(item);
   const cover = itemImage(item);
+  const heartRef = useRef(null);
+  useBump(heartRef, !!inWishlist, (now) => now === true, "is-pop");
 
   return (
     <article id={`product-${item.slug}`} className={`sb-tile${available ? "" : " sb-tile--soldout"}`}>
@@ -17,6 +21,7 @@ export default function ProductTile({ item, discountPercent, inWishlist, onToggl
         {discountPercent > 0 && available && <span className="sb-tile__off">{discountPercent}% OFF</span>}
         {!available && <span className="sb-tile__sold">Sold out</span>}
         <button
+          ref={heartRef}
           type="button"
           className="sb-tile__heart"
           onClick={() => onToggleWishlist(item.name)}

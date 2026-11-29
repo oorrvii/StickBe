@@ -11,7 +11,7 @@ import CartPage from "./cart/CartPage.jsx";
 import CheckoutPage from "./cart/CheckoutPage.jsx";
 import ConfirmationPage from "./cart/ConfirmationPage.jsx";
 import { lineKey } from "./cart/cartLogic.js";
-import { Instagram, Mail, Heart, Sparkles, ShoppingBag, ShoppingCart, Plus, Minus, Trash2, Check, Camera, Home, MessageCircle, Send, Sun, Moon } from "lucide-react";
+import { Instagram, Mail, Heart, Sparkles, ShoppingBag, ShoppingCart, Plus, Minus, Trash2, Check, Camera, Home, MessageCircle, Sun, Moon } from "lucide-react";
 import { db } from "./firebase";
 import { collection, doc, writeBatch, increment } from "firebase/firestore";
 import { CATEGORY_META } from "./categoryMeta.js";
@@ -25,10 +25,11 @@ import AdminProductEdit from "./admin/AdminProductEdit.jsx";
 import AdminCategories from "./admin/AdminCategories.jsx";
 import AdminInventory from "./admin/AdminInventory.jsx";
 import AdminPages from "./admin/AdminPages.jsx";
+import AdminJournal from "./admin/AdminJournal.jsx";
 import AdminSettings from "./admin/AdminSettings.jsx";
 import ContentPage from "./pages/ContentPage.jsx";
 import { ShopSection } from "./shop/index.js";
-import { SiteHeader, AnnouncementBar, Hero, TrustStrip, CategoryTiles, BrandStory, SiteFooter, SaleBanner, SaleStrip, FeaturedRow, useSiteSettings, useSalePercent } from "./site/index.js";
+import { SiteHeader, AnnouncementBar, Hero, TrustStrip, CategoryTiles, BrandStory, SiteFooter, SaleBanner, SaleStrip, FeaturedRow, Journal, ContactSection, SideMenu, useJournal, useReveal, useSiteSettings, useSalePercent } from "./site/index.js";
 
 
 const PLUM = "#5B3E7F";
@@ -81,14 +82,6 @@ const DARK_MODE_ENABLED = false;
 const DISCOUNT_PERCENT = 0; // set to 0 to turn the sale off everywhere
 const discounted = (price) => Math.round((price * (100 - DISCOUNT_PERCENT)) / 100);
 
-
-const GALLERY_PHOTOS = [
-  { image: "/gallery/stall.png", caption: "Our First Event! 🎉" },
-  { image: "/gallery/give.png", caption: "Happy Customer" },
-  { type: "video", video: "/gallery/stall_vid.mp4", caption: "Glimpse of the Event!" },
-  { image: "/gallery/package.jpeg", caption: "Shipped!" },
-  { image: "/gallery/ctf-final.png", caption: "Shipped sticker packs to HCST!" },
-];
 
 function CategoryIcon({ type }) {
   const stroke = PLUM;
@@ -492,254 +485,6 @@ function VariantPopup({ item, onClose, onChoose, theme, cart, onUpdateQty }) {
         </button>
       </div>
     </div>
-  );
-}
-
-function GallerySlider({ photos, theme }) {
-  const [index, setIndex] = useState(0);
-  const touchStartX = useRef(null);
-  const touchDeltaX = useRef(0);
-
-  useEffect(() => {
-    if (photos.length <= 1) return;
-    if (photos[index]?.type === "video") return;
-    const timer = setInterval(() => {
-      setIndex((i) => (i + 1) % photos.length);
-    }, 3500);
-    return () => clearInterval(timer);
-  }, [photos.length, index, photos]);
-
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchDeltaX.current = 0;
-  };
-
-  const handleTouchMove = (e) => {
-    if (touchStartX.current === null) return;
-    touchDeltaX.current = e.touches[0].clientX - touchStartX.current;
-  };
-
-  const handleTouchEnd = () => {
-    const threshold = 40;
-    if (touchDeltaX.current > threshold) {
-      setIndex((i) => (i - 1 + photos.length) % photos.length);
-    } else if (touchDeltaX.current < -threshold) {
-      setIndex((i) => (i + 1) % photos.length);
-    }
-    touchStartX.current = null;
-    touchDeltaX.current = 0;
-  };
-
-  if (photos.length === 0) {
-    return (
-      <div style={{
-        maxWidth: 480, margin: "0 auto", background: PEACH_LIGHT, borderRadius: 18,
-        aspectRatio: "4 / 3", display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center", gap: 8, position: "relative",
-      }}>
-        <div className="stickbe-tape" style={{ left: 24, top: -6 }} />
-        <Camera size={28} strokeWidth={1.8} color="#a8916b" />
-        <span style={{ fontFamily: "var(--sb-font-body)", fontSize: 12, color: "#a8916b", fontWeight: 700 }}>
-          Photos coming soon
-        </span>
-      </div>
-    );
-  }
-
-  const goPrev = () => setIndex((i) => (i - 1 + photos.length) % photos.length);
-  const goNext = () => setIndex((i) => (i + 1) % photos.length);
-
-  return (
-   <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center" }}>
-     <div
-  onTouchStart={handleTouchStart}
-  onTouchMove={handleTouchMove}
-  onTouchEnd={handleTouchEnd}
-  style={{
-    position: "relative", background: theme.surface, borderRadius: 18,
-    maxHeight: "65vh", maxWidth: "100%", overflow: "hidden", boxShadow: "0 4px 18px rgba(91,62,127,0.12)",
-    touchAction: "pan-y", display: "inline-flex", alignItems: "center", justifyContent: "center",
-    margin: "0 auto",
-  }}
->
-        <div className="stickbe-tape" style={{ left: 24, top: -6, zIndex: 2 }} />
-
-        {photos[index].type === "video" ? (
-          <video
-            key={photos[index].video}
-            src={photos[index].video}
-            autoPlay
-            muted
-            loop
-            playsInline
-            style={{ maxWidth: "100%", maxHeight: "65vh", width: "auto", height: "auto", display: "block" }}
-          />
-        ) : (
-          <img
-            src={photos[index].image}
-            alt={photos[index].caption || "Gallery photo"}
-            style={{ maxWidth: "100%", maxHeight: "65vh", width: "auto", height: "auto", display: "block" }}
-          />
-        )}
-
-        {photos[index].caption && (
-          <div style={{
-            position: "absolute", bottom: 0, left: 0, right: 0,
-            background: "linear-gradient(transparent, rgba(0,0,0,0.55))",
-            color: "#fff", fontFamily: "var(--sb-font-accent)", fontStyle: "italic", fontSize: 19, fontWeight: 400,
-            padding: "28px 16px 12px",
-          }}>
-            {photos[index].caption}
-          </div>
-        )}
-
-        {photos.length > 1 && (
-          <>
-            <button
-              onClick={goPrev}
-              style={{
-                position: "absolute", top: "50%", left: 10, transform: "translateY(-50%)",
-                background: PLUM, border: "2px solid #fff", borderRadius: "50%",
-                width: 30, height: 30, cursor: "pointer", display: "flex",
-                alignItems: "center", justifyContent: "center", fontSize: 15, color: "#fff",
-                boxShadow: "0 3px 8px rgba(0,0,0,0.2)", zIndex: 2,
-              }}
-              aria-label="Previous photo"
-            >
-              ‹
-            </button>
-            <button
-              onClick={goNext}
-              style={{
-                position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)",
-                background: PLUM, border: "2px solid #fff", borderRadius: "50%",
-                width: 30, height: 30, cursor: "pointer", display: "flex",
-                alignItems: "center", justifyContent: "center", fontSize: 15, color: "#fff",
-                boxShadow: "0 3px 8px rgba(0,0,0,0.2)", zIndex: 2,
-              }}
-              aria-label="Next photo"
-            >
-              ›
-            </button>
-          </>
-        )}
-      </div>
-
-      {photos.length > 1 && (
-        <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 14 }}>
-          {photos.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIndex(i)}
-              style={{
-                width: i === index ? 18 : 7, height: 7, borderRadius: 100,
-                background: i === index ? PLUM : `${LILAC}66`, border: "none",
-                cursor: "pointer", transition: "width 0.2s ease", padding: 0,
-              }}
-              aria-label={`Go to photo ${i + 1}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SideMenu({ open, onClose, theme, darkMode, setDarkMode, goToCategory, goToSection, shopMenuOpen, setShopMenuOpen, cartCount, setCartOpen, wishlistCount, setWishlistOpen, categories  }) {
-  return (
-    <>
-      <div
-        onClick={onClose}
-        style={{
-          position: "fixed", inset: 0, background: "rgba(63,43,87,0.45)",
-          zIndex: 40, opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none",
-          transition: "opacity 0.25s ease",
-        }}
-      />
-      <div style={{
-        position: "fixed", top: 0, left: 0, bottom: 0, width: 260, maxWidth: "80vw",
-        background: theme.sidebarBg, zIndex: 41, padding: "20px 16px",
-        transform: open ? "translateX(0)" : "translateX(-100%)",
-        transition: "transform 0.28s cubic-bezier(0.4, 0, 0.2, 1)",
-        overflowY: "auto", display: "flex", flexDirection: "column",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <span style={{ fontFamily: "var(--sb-font-body)", fontSize: 19, color: theme.heading, fontWeight: 700 }}>
-            StickBe
-          </span>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: theme.bodyMuted, fontSize: 22, cursor: "pointer", padding: 4 }} aria-label="Close menu">
-            ×
-          </button>
-        </div>
-
-        <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-  <p style={{
-    display: "flex", alignItems: "center", gap: 10, margin: "8px 8px 4px",
-    fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading,
-  }}>
-    <ShoppingBag size={17} /> All products
-  </p>
-
-  <div style={{ display: "flex", flexDirection: "column", paddingLeft: 30, gap: 2, marginBottom: 10 }}>
-    {categories.map((cat) => (
-      <button
-        key={cat.id}
-        onClick={() => goToCategory(cat.id)}
-        style={{
-          background: "none", border: "none", cursor: "pointer", padding: "8px 6px",
-          textAlign: "left", fontFamily: "var(--sb-font-body)", fontSize: 13.5, color: theme.body,
-        }}
-      >
-        {cat.label}
-      </button>
-    ))}
-  </div>
-          <button
-            onClick={() => { setWishlistOpen(true); onClose(); }}
-            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: "none", cursor: "pointer", padding: "12px 8px", fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading }}
-          >
-            <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Heart size={17} /> Wishlist
-            </span>
-            {wishlistCount > 0 && <span style={{ background: "#e07a7a", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 100, padding: "2px 7px" }}>{wishlistCount}</span>}
-          </button>
-
-          <button
-            onClick={() => { setCartOpen(true); onClose(); }}
-            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: "none", cursor: "pointer", padding: "12px 8px", fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading }}
-          >
-            <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <ShoppingCart size={17} /> Cart
-            </span>
-            {cartCount > 0 && <span style={{ background: PEACH, color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 100, padding: "2px 7px" }}>{cartCount}</span>}
-          </button>
-        </nav>
-
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column" }}>
-  <button
-    onClick={() => window.open(INSTAGRAM, "_blank")}
-    style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: "12px 8px", fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading }}
-  >
-    <Instagram size={17} /> Instagram
-  </button>
-  <button
-    onClick={() => { goToSection("feedback"); }}
-    style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: "12px 8px", fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading }}
-  >
-    <Mail size={17} /> Email us
-  </button>
-  {DARK_MODE_ENABLED && (
-  <button
-    onClick={() => setDarkMode((d) => !d)}
-    style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: "12px 8px", fontFamily: "var(--sb-font-body)", fontWeight: 700, fontSize: 14.5, color: theme.heading }}
-  >
-    {darkMode ? <Sun size={17} /> : <Moon size={17} />}
-    {darkMode ? "Light mode" : "Dark mode"}
-  </button>
-  )}
-</div>
-      </div>
-    </>
   );
 }
 
@@ -1188,89 +933,14 @@ if (status === "sent" && orderSnapshot) {
   );
 }
 
-function FeedbackForm({ theme }) {
-  const [name, setName] = useState("");
-  const handleNameChange = (e) => {
-  const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
-  setName(value);
-};
-  const [contact, setContact] = useState("");
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
-
-  const requiredFilled = name && contact && message;
-
-  const handleSubmit = async () => {
-    if (!requiredFilled) return;
-    setStatus("sending");
-    try {
-      if (!window.emailjs) throw new Error("EmailJS not loaded");
-      await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_FEEDBACK_TEMPLATE_ID, {
-        from_name: name,
-        from_email: contact,
-        message: message,
-      });
-      setStatus("sent");
-      setName("");
-      setContact("");
-      setMessage("");
-    } catch (err) {
-      setStatus("error");
-    }
-  };
-
-  if (status === "sent") {
-    return (
-      <div style={{ maxWidth: 460, margin: "0 auto", background: theme.surface, borderRadius: 16, padding: 30, textAlign: "center", position: "relative", boxShadow: "0 4px 14px rgba(91,62,127,0.08)" }}>
-        <div className="stickbe-tape" style={{ left: 24, top: -6 }} />
-        <div style={{ fontSize: 34, marginBottom: 8 }}>💌</div>
-        <p style={{ fontFamily: "var(--sb-font-body)", color: theme.heading, fontSize: 17, margin: "0 0 6px" }}>
-          Thanks for reaching out!
-        </p>
-        <p style={{ color: theme.body, fontSize: 13.5, margin: 0 }}>
-          We'll get back to you soon.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ maxWidth: 460, margin: "0 auto", background: theme.surface, borderRadius: 16, padding: 22, position: "relative", boxShadow: "0 4px 14px rgba(91,62,127,0.08)" }}>
-      <div className="stickbe-tape" style={{ left: 24, top: -6 }} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-        <input className="stickbe-input" placeholder="Your name *" value={name} onChange={handleNameChange} />
-        <input className="stickbe-input" placeholder="Email *" value={contact} onChange={(e) => setContact(e.target.value)} />
-        <textarea
-          className="stickbe-input"
-          placeholder="Your feedback or question *"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          rows={4}
-          style={{ resize: "vertical", fontFamily: "var(--sb-font-body)" }}
-        />
-      </div>
-
-      {status === "error" && (
-        <p style={{ color: "#c15c5c", fontSize: 12.5, margin: "10px 0 0", fontWeight: 700 }}>
-          Couldn't send — please try again in a moment.
-        </p>
-      )}
-
-      <button
-        onClick={handleSubmit}
-        disabled={!requiredFilled || status === "sending"}
-        className="stickbe-order-btn"
-        style={{
-          width: "100%", justifyContent: "center", marginTop: 12, padding: "10px 13px", fontSize: 14,
-          opacity: !requiredFilled || status === "sending" ? 0.55 : 1,
-          cursor: !requiredFilled || status === "sending" ? "not-allowed" : "pointer",
-        }}
-      >
-        <Send size={13} strokeWidth={2.5} />
-        {status === "sending" ? "Sending..." : "Send feedback"}
-      </button>
-    </div>
-  );
+// Sends a feedback message through EmailJS (same service, template and fields as before).
+async function sendFeedback({ name, contact, message }) {
+  if (!window.emailjs) throw new Error("EmailJS not loaded");
+  await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_FEEDBACK_TEMPLATE_ID, {
+    from_name: name,
+    from_email: contact,
+    message: message,
+  });
 }
 
 const SiteContext = createContext(null);
@@ -1278,6 +948,8 @@ const SiteContext = createContext(null);
 function StickBeSite() {
     const [active, setActive] = useState(CATEGORY_META[0].id);
   const { categories, loading: productsLoading, error: productsError, reload: loadProducts } = useCatalog();
+  const journalEntries = useJournal();
+  useReveal();
   const [searchParams] = useSearchParams();
   const [shopCategory, setShopCategory] = useState(() => searchParams.get("category") || "all");
   const {
@@ -1628,6 +1300,7 @@ const goToSection = (id) => {
         onGoTo={scrollToSection}
       />
       <AnnouncementBar text={settings.announcement} />
+      <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>
       <SaleStrip sale={settings.sale} percent={discountPercent} onShop={() => scrollToSection("shop")} />
       <Hero
         settings={settings}
@@ -1651,12 +1324,10 @@ const goToSection = (id) => {
 
       {/* SHOP */}
       <section id="shop" style={{ padding: "44px var(--sb-gutter) 20px", maxWidth: "var(--sb-page-max)", margin: "0 auto", scrollMarginTop: 90 }}>
-        <h2 style={{ fontFamily: "var(--sb-font-heading)", color: theme.heading, fontSize: 26, textAlign: "center", margin: "0 0 6px" }}>
-          Shop the collection
-        </h2>
-        <p style={{ textAlign: "center", color: theme.bodyMuted, fontSize: 13.5, margin: "0 0 26px" }}>
-          Tap "Add" on anything you love, then check out from your cart.
-        </p>
+        <div className="sb2 sb-section-head">
+          <p className="sb-eyebrow">The shop</p>
+          <h2>Shop the <span className="sb-accent">collection</span></h2>
+        </div>
         <ShopSection
           categories={categories}
           loading={productsLoading}
@@ -1674,29 +1345,14 @@ const goToSection = (id) => {
         />
       </section>
 
-      {/* GALLERY */}
-      <section id="gallery" style={{ padding: "20px var(--sb-gutter) 50px", maxWidth: "var(--sb-page-max)", margin: "0 auto", scrollMarginTop: 90 }}>
-  <h2 style={{ fontFamily: "var(--sb-font-accent)", fontWeight: 400, letterSpacing: "-0.01em", color: theme.heading, fontSize: "clamp(2.2rem, 5vw, 3.2rem)", textAlign: "center", margin: "0 0 6px", lineHeight: 1.05 }}>
-    StickBe Journal
-  </h2>
-  <p style={{ textAlign: "center", color: theme.bodyMuted, fontSize: 15, margin: "0 0 26px" }}>
-    Pop-ups, packing days, and everything in between.
-  </p>
-  <GallerySlider photos={GALLERY_PHOTOS} theme={theme} />
-</section>
+      {/* JOURNAL */}
+      <Journal entries={journalEntries} />
 
       <BrandStory settings={settings} />
 
       {/* FEEDBACK */}
-      <section id="feedback" style={{ padding: "10px var(--sb-gutter) 56px", maxWidth: "var(--sb-page-max)", margin: "0 auto", scrollMarginTop: 90 }}>
-        <h2 style={{ fontFamily: "var(--sb-font-heading)", color: theme.heading, fontSize: 26, textAlign: "center", margin: "0 0 6px" }}>
-          Got feedback or a question?
-        </h2>
-        <p style={{ textAlign: "center", color: theme.bodyMuted, fontSize: 13.5, margin: "0 0 26px" }}>
-          We'd love to hear from you - good, bad, or just curious.
-        </p>
-        <FeedbackForm theme={theme} />
-      </section>
+      <ContactSection settings={settings} onSend={sendFeedback} />
+      </main>
 
       <SiteFooter
         logoSrc={LOGO_URI}
@@ -1711,19 +1367,16 @@ const goToSection = (id) => {
 <Toast message={toast} onDone={() => setToast(null)} />
   <SideMenu
   open={sidebarOpen}
-  categories={categories}
   onClose={() => setSidebarOpen(false)}
-  theme={theme}
-  darkMode={darkMode}
-  setDarkMode={setDarkMode}
-  goToCategory={goToCategory}
-  goToSection={goToSection}
-  shopMenuOpen={shopMenuOpen}
-  setShopMenuOpen={setShopMenuOpen}
+  logoSrc={LOGO_URI}
+  categories={categories}
+  settings={settings}
+  user={user}
   cartCount={cartCount}
-  setCartOpen={setCartOpen}
   wishlistCount={wishlist.length}
-  setWishlistOpen={setWishlistOpen}
+  onGoTo={scrollToSection}
+  onSelectCategory={goToCategory}
+  onNavigate={navigate}
 />
 <CustomStickerPopup open={customPopup} onClose={() => setCustomPopup(false)} theme={theme} />
 <VariantPopup item={variantPopup} onClose={() => setVariantPopup(null)} onChoose={handleChooseVariant} theme={theme} cart={cart} onUpdateQty={updateQty} />
@@ -1767,7 +1420,7 @@ export default function App() {
               <Route path="products/:slug" element={<AdminProductEdit />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="inventory" element={<AdminInventory />} />
-              <Route path="pages" element={<AdminPages />} />
+              <Route path="journal" element={<AdminJournal />} /><Route path="pages" element={<AdminPages />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
           </Route>

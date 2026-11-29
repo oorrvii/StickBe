@@ -1,0 +1,38 @@
+/* Motion. Everything lives inside "no-preference" so people who ask for less motion get none. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sb-rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes sb-pop { 0% { scale: 1; } 35% { scale: 1.35; } 70% { scale: 0.92; } 100% { scale: 1; } }
+  @keyframes sb-bump { 0% { scale: 1; } 40% { scale: 1.5; } 100% { scale: 1; } }
+
+  /* Scroll reveals: hidden only after the script has confirmed it can show them again. */
+  .sb-motion .sb-rv:not(.is-in) { opacity: 0; }
+  .sb-motion .sb-rv.is-in { animation: sb-rise 620ms var(--sb-ease) backwards; animation-delay: var(--rv-delay, 0ms); }
+
+  /* Hero arrives on load. */
+  .sb-hero__copy > * { animation: sb-rise 700ms var(--sb-ease) backwards; }
+  .sb-hero__copy > :nth-child(2) { animation-delay: 80ms; }
+  .sb-hero__copy > :nth-child(3) { animation-delay: 160ms; }
+  .sb-hero__copy > :nth-child(4) { animation-delay: 240ms; }
+  .sb-hero__copy > :nth-child(5) { animation-delay: 320ms; }
+  .sb-hero__tile--1 { animation: sb-rise 800ms var(--sb-ease) 120ms backwards; }
+  .sb-hero__tile--2 { animation: sb-rise 800ms var(--sb-ease) 240ms backwards; }
+  .sb-hero__tile--3 { animation: sb-rise 800ms var(--sb-ease) 360ms backwards; }
+  .sb-hero__tile--4 { animation: sb-rise 800ms var(--sb-ease) 480ms backwards; }
+
+  /* Buttons and cards respond to the pointer. */
+  .sb-btn { transition: background var(--sb-dur) var(--sb-ease), color var(--sb-dur) var(--sb-ease), translate var(--sb-dur-fast) var(--sb-ease), scale var(--sb-dur-fast) var(--sb-ease), box-shadow var(--sb-dur) var(--sb-ease), border-color var(--sb-dur) var(--sb-ease); }
+  .sb-btn:hover:not(:disabled) { translate: 0 -2px; }
+  .sb-btn:active:not(:disabled) { translate: 0 0; scale: 0.97; }
+  .sb-tile { transition: translate var(--sb-dur) var(--sb-ease), box-shadow var(--sb-dur) var(--sb-ease); }
+  .sb-tile:hover { translate: 0 -3px; box-shadow: var(--sb-shadow-md); }
+  .sb-tile__heart { transition: scale var(--sb-dur-fast) var(--sb-ease), background var(--sb-dur) var(--sb-ease); }
+  .sb-tile__heart:hover { scale: 1.08; }
+  .sb-iconbtn { transition: background var(--sb-dur) var(--sb-ease), transform var(--sb-dur-fast) var(--sb-ease); }
+  .sb-cat__go { transition: transform var(--sb-dur) var(--sb-ease); }
+  .sb-contact__links a, .sb-journal__ig { transition: color var(--sb-dur) var(--sb-ease), translate var(--sb-dur) var(--sb-ease); }
+  .sb-contact__links a:hover, .sb-journal__ig:hover { translate: 3px 0; }
+
+  /* Feedback moments. */
+  .sb-tile__heart.is-pop { animation: sb-pop 440ms var(--sb-ease); }
+  .sb-count.is-bump { animation: sb-bump 420ms var(--sb-ease); }
+}

@@ -9,6 +9,7 @@ const NAV = [
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/products", label: "Products" },
   { to: "/admin/categories", label: "Categories" },
+  { to: "/admin/journal", label: "Journal" },
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/pages", label: "Pages" },
   { to: "/admin/settings", label: "Settings" },

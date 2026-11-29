@@ -54,6 +54,13 @@ export function createFirestoreCatalogService(database = db) {
     async savePage(slug, data) {
       await setDoc(doc(database, "pages", slug), { ...data, updatedAt: Date.now() }, { merge: true });
     },
+    async listJournal() {
+      const snap = await getDocs(collection(database, "journal"));
+      return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    },
+    async saveJournalEntry(id, data) {
+      await setDoc(doc(database, "journal", id), { ...data, updatedAt: Date.now() }, { merge: true });
+    },
     async getSettings() {
       const snap = await getDoc(doc(database, "settings", "site"));
       return snap.exists() ? snap.data() : {};

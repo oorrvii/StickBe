@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Heart, ShoppingCart, Menu } from "lucide-react";
+import { useBump } from "./motion.js";
 
 const LINKS = [
   { id: "shop", label: "Shop" },
@@ -6,6 +8,13 @@ const LINKS = [
   { id: "gallery", label: "Journal" },
   { id: "feedback", label: "Contact" },
 ];
+
+/** The little number badge on the wishlist and cart icons. It bumps when the number goes up. */
+function Count({ value }) {
+  const ref = useRef(null);
+  useBump(ref, value, (now, before) => now > before, "is-bump");
+  return value > 0 ? <span ref={ref} className="sb-count">{value}</span> : null;
+}
 
 export default function SiteHeader({
   logoSrc,
@@ -19,8 +28,8 @@ export default function SiteHeader({
 }) {
   return (
     <header className="sb2 sb-header">
-      <a className="sb-skip" href="#shop">
-        Skip to products
+      <a className="sb-skip" href="#main-content">
+        Skip to content
       </a>
       <div className="sb-header__inner">
         <div className="sb-header__left">
@@ -45,11 +54,11 @@ export default function SiteHeader({
           {accountSlot}
           <button type="button" className="sb-iconbtn" onClick={onOpenWishlist} aria-label={`Wishlist, ${wishlistCount} items`}>
             <Heart size={20} aria-hidden="true" />
-            {wishlistCount > 0 && <span className="sb-count">{wishlistCount}</span>}
+            <Count value={wishlistCount} />
           </button>
           <button type="button" className="sb-iconbtn" onClick={onOpenCart} aria-label={`Cart, ${cartCount} items`}>
             <ShoppingCart size={20} aria-hidden="true" />
-            {cartCount > 0 && <span className="sb-count">{cartCount}</span>}
+            <Count value={cartCount} />
           </button>
         </div>
       </div>

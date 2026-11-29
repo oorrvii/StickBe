@@ -19,7 +19,7 @@ export default function SiteFooter({ logoSrc, settings, categories, onSelectCate
         </div>
 
         <nav className="sb-footer__col sb-footer__col--shop" aria-label="Shop categories">
-          <h3>Shop</h3>
+          <h2>Shop</h2>
           <ul>
             {shopCategories.map((cat) => (
               <li key={cat.id}>
@@ -32,7 +32,7 @@ export default function SiteFooter({ logoSrc, settings, categories, onSelectCate
         </nav>
 
         <nav className="sb-footer__col" aria-label="Help">
-          <h3>Help</h3>
+          <h2>Help</h2>
           <ul>
             <li>
               <button type="button" onClick={() => onGoTo("story")}>Our story</button>
@@ -47,7 +47,7 @@ export default function SiteFooter({ logoSrc, settings, categories, onSelectCate
         </nav>
 
         <div className="sb-footer__col">
-          <h3>Connect</h3>
+          <h2>Connect</h2>
           <ul>
             <li>
               <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">

@@ -1,10 +1,11 @@
 // In-memory catalogue service for tests and the preview harness.
 import { CatalogError } from "./catalogService.js";
 
-export function createMemoryCatalogService({ products = [], categories = [], pages = [], settings = {} } = {}) {
+export function createMemoryCatalogService({ products = [], categories = [], pages = [], journal = [], settings = {} } = {}) {
   const P = new Map(products.map((p) => [p.slug, { ...p, id: p.slug }]));
   const C = new Map(categories.map((c) => [c.id, c]));
   const G = new Map(pages.map((p) => [p.slug, p]));
+  const J = new Map(journal.map((j) => [j.id, j]));
   let S = { ...settings };
   const wait = () => new Promise((r) => setTimeout(r, 0));
   return {
@@ -23,6 +24,8 @@ export function createMemoryCatalogService({ products = [], categories = [], pag
     async listPages() { await wait(); return [...G.values()]; },
     async getPage(slug) { await wait(); return G.get(slug) || null; },
     async savePage(slug, data) { await wait(); G.set(slug, { ...(G.get(slug) || {}), ...data, slug, updatedAt: Date.now() }); },
+    async listJournal() { await wait(); return [...J.values()]; },
+    async saveJournalEntry(id, data) { await wait(); J.set(id, { ...(J.get(id) || {}), ...data, id }); },
     async getSettings() { await wait(); return S; },
     async saveSettings(data) { await wait(); S = { ...S, ...data }; },
   };
