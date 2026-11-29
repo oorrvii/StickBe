@@ -257,7 +257,7 @@
 .sb-trust__text { color: var(--sb-muted); font-size: var(--sb-text-sm); margin-top: 2px; }
 
 .sb-cats { padding: var(--sb-space-7) var(--sb-gutter); scroll-margin-top: 80px; }
-.sb-section-head { max-width: var(--sb-page-max); margin: 0 auto var(--sb-space-5); }
+.sb-section-head { max-width: var(--sb-page-max); margin: 0 auto var(--sb-space-5); background: transparent; }
 .sb-cats__grid {
   max-width: var(--sb-page-max);
   margin: 0 auto;
