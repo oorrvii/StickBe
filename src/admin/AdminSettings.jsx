@@ -86,6 +86,14 @@ function SettingsForm({ service, initial }) {
         </Card>
 
         <Card padded className="sb-adminsec">
+          <h2>Delivery charges</h2>
+          <div className="sb-formgrid sb-formgrid--2">
+            <Input label="Delivery within Agra (₹)" inputMode="numeric" value={f.deliveryFeeAgra} onChange={set("deliveryFeeAgra")} error={E("deliveryFeeAgra")} />
+            <Input label="Delivery outside Agra (₹)" inputMode="numeric" value={f.deliveryFeeOther} onChange={set("deliveryFeeOther")} error={E("deliveryFeeOther")} hint="Applies to every other city. New orders use it straight away." />
+          </div>
+        </Card>
+
+        <Card padded className="sb-adminsec">
           <h2>Footer and shipping</h2>
           <Input label="Footer line" value={f.footerTagline} onChange={set("footerTagline")} error={E("footerTagline")} />
           <Textarea label="Shipping note (optional)" rows={2} value={f.shippingNote} onChange={set("shippingNote")} error={E("shippingNote")} hint="Shown at checkout and on product pages, for example delivery time." />

@@ -15,7 +15,7 @@ function slugFromPath() {
 
 export default function ShopSection({
   categories, loading, error, discountPercent, wishlist, cart,
-  activeCategory, onCategoryChange, onToggleWishlist, onAdd, onShare, onRetry, shippingNote = "",
+  activeCategory, onCategoryChange, onToggleWishlist, onAdd, onShare, onRetry, shippingNote = "", fees,
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
@@ -33,6 +33,9 @@ export default function ShopSection({
     const base = activeCategory === "all" ? everyItem : everyItem.filter((i) => i.categoryId === activeCategory);
     return sortItems(filterItems(base, { query, inStockOnly }), sort, discountPercent);
   }, [everyItem, activeCategory, query, inStockOnly, sort, discountPercent]);
+
+  const activeMeta = activeCategory === "all" ? null : categories.find((c) => c.id === activeCategory);
+  const comingSoon = activeMeta && activeMeta.items.length === 0 ? activeMeta : null;
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -94,7 +97,7 @@ export default function ShopSection({
         </label>
       </div>
 
-      {!loading && !error && (
+      {!loading && !error && !comingSoon && (
         <p className="sb-shop__count" aria-live="polite">
           {visible.length} {visible.length === 1 ? "item" : "items"}
         </p>
@@ -111,6 +114,10 @@ export default function ShopSection({
             <div key={i} className="sb-tile"><Skeleton height={0} style={{ paddingBottom: "100%", display: "block" }} /><div className="sb-tile__body"><Skeleton height={14} /><Skeleton width="40%" height={14} /></div></div>
           ))}
         </div>
+      ) : comingSoon ? (
+        <EmptyState title={`${comingSoon.label}: coming soon`} action={<Button variant="secondary" size="sm" onClick={() => onCategoryChange("all")}>See everything we have</Button>}>
+          We're getting this category ready. Check back soon, or follow us on Instagram to be the first to see it.
+        </EmptyState>
       ) : visible.length === 0 ? (
         <EmptyState title="No products match" action={filtersActive ? <Button variant="secondary" size="sm" onClick={clearFilters}>Clear filters</Button> : null}>
           Try a different word or remove a filter.
@@ -139,6 +146,7 @@ export default function ShopSection({
         cartQty={opened ? qtyOf(opened) : 0}
         discountPercent={discountPercent}
         shippingNote={shippingNote}
+        fees={fees}
         inWishlist={opened ? wishlist.includes(opened.name) : false}
         onToggleWishlist={onToggleWishlist}
         onAdd={(item, qty, variant) => onAdd(item, qty, variant)}

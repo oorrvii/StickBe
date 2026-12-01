@@ -1,32 +1,11 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import { activeSalePercent, cleanSale } from "./saleLogic.js";
+import { activeSalePercent } from "./saleLogic.js";
+import { mergeSettings } from "./siteSettingsLogic.js";
 import { DEFAULT_SETTINGS } from "./siteDefaults.js";
 
-export { DEFAULT_SETTINGS };
-
-export function mergeSettings(remote) {
-  const merged = { ...DEFAULT_SETTINGS };
-  if (!remote || typeof remote !== "object") return merged;
-  for (const key of Object.keys(DEFAULT_SETTINGS)) {
-    const value = remote[key];
-    if (typeof DEFAULT_SETTINGS[key] === "string" && typeof value === "string" && value.trim() !== "") {
-      merged[key] = value;
-    } else if (Array.isArray(DEFAULT_SETTINGS[key]) && Array.isArray(value) && value.length > 0) {
-      merged[key] = value.filter((v) => v && typeof v.title === "string" && v.title.trim() !== "");
-    }
-  }
-  // Strings here may be cleared on purpose, so blank is a real value.
-  for (const key of ["phone", "whatsapp", "shippingNote"]) {
-    if (typeof remote[key] === "string") merged[key] = remote[key].trim();
-  }
-  merged.announcementOn = remote.announcementOn !== false;
-  if (!merged.announcementOn) merged.announcement = "";
-  merged.sale = cleanSale(remote.sale);
-  if (merged.trustItems.length === 0) merged.trustItems = DEFAULT_SETTINGS.trustItems;
-  return merged;
-}
+export { DEFAULT_SETTINGS, mergeSettings };
 
 export function useSiteSettings() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);

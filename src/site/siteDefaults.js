@@ -1,4 +1,5 @@
 import { DEFAULT_SALE } from "./saleLogic.js";
+import { DEFAULT_FEES } from "../shop/deliveryFees.js";
 
 export const DEFAULT_SETTINGS = {
   announcement: "No COD available — prepayment required for all orders",
@@ -11,7 +12,7 @@ export const DEFAULT_SETTINGS = {
     { title: "Packed by hand", text: "Every order is packed with care, big or small." },
     { title: "Bulk orders welcome", text: "Need a larger quantity? We ship bulk orders too." },
     { title: "Prepaid orders", text: "No COD. Prepayment is required on all orders." },
-    { title: "Simple delivery", text: "Flat ₹40 delivery, ₹20 within Agra. Minimum order ₹99." },
+    { title: "Simple delivery", text: "Flat ₹50 delivery, ₹20 within Agra. Minimum order ₹99." },
   ],
   storyEyebrow: "Our story",
   storyTitle: "A little about us",
@@ -26,4 +27,6 @@ export const DEFAULT_SETTINGS = {
   announcementOn: true,
   footerTagline: "Good things take time.",
   sale: DEFAULT_SALE,
+  deliveryFeeAgra: DEFAULT_FEES.agra,
+  deliveryFeeOther: DEFAULT_FEES.other,
 };

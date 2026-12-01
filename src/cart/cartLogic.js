@@ -3,7 +3,8 @@ import { itemImage } from "../shop/shopLogic.js";
 export const MIN_ORDER_VALUE = 99;
 export const MAX_QTY = 9999;
 
-export const deliveryFeeFor = (city) => (String(city).trim().toLowerCase() === "agra" ? 20 : 40);
+import { DEFAULT_FEES, deliveryFeeFor } from "../shop/deliveryFees.js";
+export { deliveryFeeFor };
 
 export const discountedPrice = (price, percent) => (percent > 0 ? Math.round((price * (100 - percent)) / 100) : price);
 
@@ -53,11 +54,11 @@ export function resolveLines(cart, categories, percent) {
   });
 }
 
-export function summarize(lines, city) {
+export function summarize(lines, city, fees = DEFAULT_FEES) {
   const good = lines.filter((l) => !l.problem);
   const subtotal = good.reduce((n, l) => n + l.unit * l.qty, 0);
   const hasProblems = lines.some((l) => l.problem);
-  const deliveryFee = city ? deliveryFeeFor(city) : null;
+  const deliveryFee = city ? deliveryFeeFor(city, fees) : null;
   return {
     subtotal,
     deliveryFee,

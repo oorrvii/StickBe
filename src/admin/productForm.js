@@ -22,7 +22,7 @@ export function emptyProduct(categoryId) {
   return {
     name: "", slug: "", category: categoryId || "", description: "", careInstructions: "",
     price: "", originalPrice: "", stock: "", lowStockAt: String(DEFAULT_LOW_STOCK), inStock: true, featured: false,
-    hasVariants: false, variants: [{ label: "", price: "" }], image: "", extraImages: [], order: "0", status: "draft",
+    hasVariants: false, variants: [{ label: "", price: "", sizeChart: "" }], image: "", extraImages: [], order: "0", status: "draft",
   };
 }
 
@@ -30,7 +30,7 @@ export function productToForm(p) {
   const images = Array.isArray(p.images) ? p.images : [];
   const cover = p.image || images[0] || "";
   const extra = (images.length ? images : []).filter((i) => i && i !== cover);
-  const variants = Array.isArray(p.variants) && p.variants.length ? p.variants.map((v) => ({ label: v.label || "", price: String(v.price ?? "") })) : [{ label: "", price: "" }];
+  const variants = Array.isArray(p.variants) && p.variants.length ? p.variants.map((v) => ({ label: v.label || "", price: String(v.price ?? ""), sizeChart: v.sizeChart || "" })) : [{ label: "", price: "", sizeChart: "" }];
   return {
     ...emptyProduct(p.category),
     name: p.name || "", slug: p.slug || "", category: p.category || "", description: p.description || "", careInstructions: p.careInstructions || "",
@@ -61,7 +61,9 @@ export function validateProduct(form, ctx) {
   else if (name.length > 100) errors.name = "Keep the name under 100 characters.";
 
   const slug = form.slug.trim();
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) errors.slug = "Use lowercase letters, numbers and single dashes, for example cute-cat-sticker.";
+  // Existing products keep their slug exactly as it is (it is their ID), even if it has older characters such as "+".
+  if (!ctx.isNew) { if (!slug) errors.slug = "This product has no slug."; }
+  else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) errors.slug = "Use lowercase letters, numbers and single dashes, for example cute-cat-sticker.";
   else if (ctx.isNew && ctx.takenSlugs.includes(slug)) errors.slug = "Another product already uses this slug.";
 
   if (!ctx.categoryIds.includes(form.category)) errors.category = "Choose a category.";
@@ -70,9 +72,13 @@ export function validateProduct(form, ctx) {
   let price;
   if (form.hasVariants) {
     const rows = form.variants.filter((v) => v.label.trim() || String(v.price).trim());
-    const parsed = rows.map((v) => ({ label: v.label.trim().slice(0, 60), price: int(v.price) }));
+    const parsed = rows.map((v) => {
+      const chart = String(v.sizeChart || "").trim();
+      return { label: v.label.trim().slice(0, 60), price: int(v.price), ...(chart ? { sizeChart: chart } : {}) };
+    });
     if (parsed.length === 0 || parsed.some((v) => !v.label || v.price === null)) errors.variants = "Every option needs a name and a price in whole rupees.";
     else if (new Set(parsed.map((v) => v.label.toLowerCase())).size !== parsed.length) errors.variants = "Option names must be different from each other.";
+    else if (parsed.some((v) => v.sizeChart && !/^(\/|https?:\/\/)/i.test(v.sizeChart))) errors.variants = "A size chart picture path should start with / (for example /products/poster-size-small.jpg).";
     else {
       variants = parsed;
       price = Math.min(...parsed.map((v) => v.price));

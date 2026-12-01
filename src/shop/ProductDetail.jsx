@@ -3,10 +3,11 @@ import { Heart, Share2, ChevronDown } from "lucide-react";
 import QtyInput from "./QtyInput.jsx";
 import { Dialog } from "../ui/index.js";
 import FitImage from "../site/FitImage.jsx";
+import { feeSentence, DEFAULT_FEES } from "./deliveryFees.js";
 import { isAvailable, priceInfo, discountedPrice, stockNote } from "./shopLogic.js";
 
 const SHIPPING_POINTS = [
-  "Flat ₹40 delivery, ₹20 within Agra. Minimum order ₹99.",
+  // (the delivery line is added from Settings)
   "No Cash on Delivery. Prepayment is required on all orders.",
   "Every order is packed by hand, big or small. Bulk orders are welcome.",
 ];
@@ -16,10 +17,11 @@ function galleryOf(item) {
   return list;
 }
 
-export default function ProductDetail({ item, discountPercent, inWishlist, onToggleWishlist, onAdd, onClose, onShare, cartQty = 0, shippingNote = "" }) {
+export default function ProductDetail({ item, discountPercent, inWishlist, onToggleWishlist, onAdd, onClose, onShare, cartQty = 0, shippingNote = "", fees = DEFAULT_FEES }) {
   const [index, setIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [variantLabel, setVariantLabel] = useState(null);
+  const [chartOpen, setChartOpen] = useState(false);
 
   const slug = item?.slug;
 
@@ -85,6 +87,16 @@ export default function ProductDetail({ item, discountPercent, inWishlist, onTog
             </fieldset>
           )}
 
+          {chosen?.sizeChart && (
+            <div className="sb-detail__chart">
+              <p className="sb-detail__chart-title">Size chart <span>· {chosen.label}</span></p>
+              <button type="button" className="sb-detail__chart-btn" onClick={() => setChartOpen(true)} aria-label={`Enlarge the size chart for ${chosen.label}`}>
+                <img src={chosen.sizeChart} alt={`Size chart for ${chosen.label}`} loading="lazy" />
+                <span>Tap to enlarge</span>
+              </button>
+            </div>
+          )}
+
           <div className="sb-detail__buy">
             <QtyInput value={qty} onChange={setQty} min={1} max={maxQty} />
             <button type="button" className="sb-btn sb-btn--primary sb-detail__add" onClick={add} disabled={!available || needsChoice}>
@@ -121,12 +133,17 @@ export default function ProductDetail({ item, discountPercent, inWishlist, onTog
             <details className="sb-acc" open>
               <summary>Shipping and payment <ChevronDown size={18} aria-hidden="true" /></summary>
               <ul>
-                {(shippingNote ? [...SHIPPING_POINTS, shippingNote] : SHIPPING_POINTS).map((t) => <li key={t}>{t}</li>)}
+                {[`${feeSentence(fees)} Minimum order ₹99.`, ...SHIPPING_POINTS, ...(shippingNote ? [shippingNote] : [])].map((t) => <li key={t}>{t}</li>)}
               </ul>
             </details>
           </div>
         </div>
       </div>
+      {chartOpen && chosen?.sizeChart && (
+        <Dialog open onClose={() => setChartOpen(false)} size="lg" ariaLabel={`Size chart for ${chosen.label}`} zIndex={55}>
+          <img className="sb-detail__chart-big" src={chosen.sizeChart} alt={`Size chart for ${chosen.label}`} />
+        </Dialog>
+      )}
     </Dialog>
   );
 }

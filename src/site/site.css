@@ -596,3 +596,8 @@
 .sb-drawer__foot a { display: flex; align-items: center; gap: var(--sb-space-3); padding: 8px 0; font-weight: 600; font-size: var(--sb-text-sm); color: var(--sb-plum); overflow-wrap: anywhere; text-decoration: none; }
 .sb-drawer__foot a:hover { color: var(--sb-violet-dark); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .sb-drawer__scrim, .sb-drawer__panel { transition: none; } }
+
+/* Categories with no products yet */
+.sb-cat__soon { display: inline-block; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--sb-white); color: var(--sb-plum); font-size: var(--sb-text-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.sb-cat--soon .sb-cat__img { background: var(--sb-white); }
+.sb-cat__art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

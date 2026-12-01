@@ -18,6 +18,7 @@ export function createMemoryCatalogService({ products = [], categories = [], pag
       P.set(data.slug, { ...(P.get(data.slug) || {}), ...data, id: data.slug });
     },
     async setProductStatus(slug, status) { await wait(); P.set(slug, { ...P.get(slug), status }); },
+    async bulkUpdatePrices(changes) { await wait(); for (const c of changes) { if (!P.has(c.slug)) throw new CatalogError("That product no longer exists."); P.set(c.slug, { ...P.get(c.slug), ...c.patch }); } },
     async setStock(slug, stock) { await wait(); if (!P.has(slug)) throw new CatalogError("That product no longer exists."); P.set(slug, { ...P.get(slug), stock }); },
     async listCategories() { await wait(); return [...C.values()]; },
     async saveCategory(id, data) { await wait(); C.set(id, { ...(C.get(id) || {}), ...data, id }); },

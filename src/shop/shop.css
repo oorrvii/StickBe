@@ -102,3 +102,18 @@
 .sb-acc p, .sb-acc ul { margin: var(--sb-space-2) 0 0; color: var(--sb-muted); font-size: var(--sb-text-sm); }
 .sb-acc ul { padding-left: 18px; display: grid; gap: 6px; }
 .sb-tile__incart { margin: 0 0 6px; font-size: var(--sb-text-xs); font-weight: 700; color: var(--sb-success); }
+
+/* Size chart under the options */
+.sb-detail__chart { display: grid; gap: var(--sb-space-2); margin: var(--sb-space-3) 0; }
+.sb-detail__chart-title { margin: 0; font-weight: 700; font-size: var(--sb-text-sm); }
+.sb-detail__chart-title span { font-weight: 500; color: var(--sb-muted); }
+.sb-detail__chart-btn { position: relative; display: block; width: 100%; padding: 0; border: 1.5px solid var(--sb-lavender); border-radius: var(--sb-radius-md); background: var(--sb-white); cursor: zoom-in; overflow: hidden; }
+.sb-detail__chart-btn img { display: block; width: 100%; max-height: 260px; object-fit: contain; background: var(--sb-white); }
+.sb-detail__chart-btn span { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--sb-plum); color: var(--sb-ivory); font-size: var(--sb-text-xs); font-weight: 700; }
+.sb-detail__chart-btn:focus-visible { outline: 3px solid var(--sb-violet); outline-offset: 2px; }
+.sb-detail__chart-big { display: block; width: 100%; max-height: 80vh; object-fit: contain; }
+
+/* Only our own clear (X) button, not the browser's second one */
+.sb-shop__search input[type="search"]::-webkit-search-cancel-button,
+.sb-shop__search input[type="search"]::-webkit-search-decoration,
+input.sb-input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }

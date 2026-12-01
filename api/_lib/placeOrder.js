@@ -39,7 +39,7 @@ export async function placeOrder({ db, body, uid, now = Date.now() }) {
     });
 
     const { lines, subtotal, stockUse } = priceOrder({ items, products, discountPercent });
-    const deliveryFee = deliveryFeeFor(customer.city);
+    const deliveryFee = deliveryFeeFor(customer.city, settingsSnap.exists ? settingsSnap.data() : {});
     const total = subtotal + deliveryFee;
 
     if (body.expectedTotal !== undefined && Number(body.expectedTotal) !== total) {

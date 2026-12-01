@@ -5,9 +5,10 @@ import QtyInput from "../shop/QtyInput.jsx";
 import { useAccount } from "../app/AccountContext.jsx";
 import { useCatalog } from "../shop/CatalogContext.jsx";
 import { MIN_ORDER_VALUE, changeQty, removeLine, resolveLines, summarize } from "./cartLogic.js";
+import { DEFAULT_FEES, feeShort } from "../shop/deliveryFees.js";
 import "./cart.css";
 
-export default function CartPage({ discountPercent }) {
+export default function CartPage({ discountPercent, fees = DEFAULT_FEES }) {
   const { cart, setCart } = useAccount();
   const { categories, loading, error, reload } = useCatalog();
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ export default function CartPage({ discountPercent }) {
               <h2>Summary</h2>
               <dl className="sb-summary__rows">
                 <div><dt>Subtotal</dt><dd>₹{s.subtotal}</dd></div>
-                <div><dt>Delivery</dt><dd>₹40, or ₹20 within Agra</dd></div>
+                <div><dt>Delivery</dt><dd>{feeShort(fees)}</dd></div>
               </dl>
               <p className="sb-summary__note">Delivery is added at checkout once we know your city. Cash on Delivery is not available, orders are prepaid.</p>
               {!loading && !s.meetsMinimum && <Alert tone="warning">Add ₹{s.shortBy} more to reach the ₹{MIN_ORDER_VALUE} minimum order.</Alert>}

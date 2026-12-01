@@ -14,8 +14,14 @@ export function discounted(price, percent) {
   return percent > 0 ? Math.round((price * (100 - percent)) / 100) : price;
 }
 
-export function deliveryFeeFor(city) {
-  return String(city).trim().toLowerCase() === "agra" ? DELIVERY_FEE_AGRA : DELIVERY_FEE_DEFAULT;
+const MAX_FEE = 5000;
+const feeOr = (v, fallback) => (Number.isInteger(v) && v >= 0 && v <= MAX_FEE ? v : fallback);
+
+/** Delivery fee for a city. `settings` is the settings/site document (the owner edits these two numbers in Admin). */
+export function deliveryFeeFor(city, settings = {}) {
+  const agra = feeOr(settings?.deliveryFeeAgra, DELIVERY_FEE_AGRA);
+  const other = feeOr(settings?.deliveryFeeOther, DELIVERY_FEE_DEFAULT);
+  return String(city).trim().toLowerCase() === "agra" ? agra : other;
 }
 
 const str = (v) => (typeof v === "string" ? v.trim() : "");

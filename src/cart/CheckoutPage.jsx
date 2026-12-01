@@ -6,6 +6,7 @@ import { useCatalog } from "../shop/CatalogContext.jsx";
 import { INDIAN_STATES, normalizePhone } from "../app/addressUtils.js";
 import OrderSummary from "./OrderSummary.jsx";
 import { SETTINGS_STALE_EVENT } from "../site/siteSettings.js";
+import { DEFAULT_FEES, feeShort } from "../shop/deliveryFees.js";
 import { notifyShop } from "./notify.js";
 import { resolveLines, summarize } from "./cartLogic.js";
 import "./cart.css";
@@ -47,7 +48,7 @@ function validate(f) {
   return e;
 }
 
-function CheckoutForm({ discountPercent, onPlaced }) {
+function CheckoutForm({ discountPercent, fees, onPlaced }) {
   const { cart, setCart, user, addresses, profile, setAddress } = useAccount();
   const { categories, reload } = useCatalog();
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ function CheckoutForm({ discountPercent, onPlaced }) {
   const [requestId] = useState(newRequestId);
 
   const lines = resolveLines(cart, categories, discountPercent);
-  const s = summarize(lines, form.city.trim());
+  const s = summarize(lines, form.city.trim(), fees);
 
   const field = (key) => ({
     value: form[key],
@@ -210,14 +211,14 @@ function CheckoutForm({ discountPercent, onPlaced }) {
           subtotal={s.subtotal}
           deliveryFee={s.deliveryFee}
           total={s.total}
-          footnote="Delivery is ₹40, or ₹20 within Agra. Nothing is charged on this website."
+          footnote={`Delivery is ${feeShort(fees)}. Nothing is charged on this website.`}
         />
       </aside>
     </form>
   );
 }
 
-export default function CheckoutPage({ discountPercent }) {
+export default function CheckoutPage({ discountPercent, fees = DEFAULT_FEES }) {
   const { cart, authChecked, user, addresses } = useAccount();
   const { loading } = useCatalog();
   const [placed, setPlaced] = useState(false);
@@ -237,7 +238,7 @@ export default function CheckoutPage({ discountPercent }) {
     <div className="sb-page">
       <h1>Checkout</h1>
       <p className="sb-account__lead">You are sending us an order request. We review it, then contact you with payment details. You do not pay on this page.</p>
-      <CheckoutForm key={`${user ? user.uid : "guest"}:${addresses.length}`} discountPercent={discountPercent} onPlaced={() => setPlaced(true)} />
+      <CheckoutForm key={`${user ? user.uid : "guest"}:${addresses.length}`} discountPercent={discountPercent} fees={fees} onPlaced={() => setPlaced(true)} />
     </div>
   );
 }

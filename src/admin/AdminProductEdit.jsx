@@ -133,14 +133,18 @@ function Editor({ service, product, categories: initialCategories, takenSlugs })
             {form.hasVariants ? (
               <div className="sb-adminsec">
                 {form.variants.map((v, i) => (
-                  <div key={i} className="sb-adminsec__row sb-adminsec__row--top">
-                    <div className="sb-adminsec__grow"><Input label={`Option ${i + 1} name`} value={v.label} onChange={setVariant(i, "label")} maxLength={60} /></div>
-                    <div className="sb-adminsec__price"><Input label="Price (₹)" inputMode="numeric" value={v.price} onChange={setVariant(i, "price")} /></div>
-                    <Button variant="ghost" size="sm" disabled={form.variants.length === 1} onClick={() => setForm((f) => ({ ...f, variants: f.variants.filter((_, n) => n !== i) }))}>Remove</Button>
+                  <div key={i} className="sb-adminsec__opt">
+                    <div className="sb-adminsec__row sb-adminsec__row--top">
+                      <div className="sb-adminsec__grow"><Input label={`Option ${i + 1} name`} value={v.label} onChange={setVariant(i, "label")} maxLength={60} /></div>
+                      <div className="sb-adminsec__price"><Input label="Price (₹)" inputMode="numeric" value={v.price} onChange={setVariant(i, "price")} /></div>
+                      <Button variant="ghost" size="sm" disabled={form.variants.length === 1} onClick={() => setForm((f) => ({ ...f, variants: f.variants.filter((_, n) => n !== i) }))}>Remove</Button>
+                    </div>
+                    <ImageSelect label={`Size chart picture for option ${i + 1} (optional)`} value={v.sizeChart || ""} onChange={(val) => setForm((f) => ({ ...f, variants: f.variants.map((x, n) => (n === i ? { ...x, sizeChart: val } : x)) }))}
+                      hint="Shown under the options when a customer picks this one. The product photo stays the same." />
                   </div>
                 ))}
                 {err("variants") && <p className="sb-field__error">{err("variants")}</p>}
-                <div><Button variant="secondary" size="sm" onClick={() => setForm((f) => ({ ...f, variants: [...f.variants, { label: "", price: "" }] }))}>Add option</Button></div>
+                <div><Button variant="secondary" size="sm" onClick={() => setForm((f) => ({ ...f, variants: [...f.variants, { label: "", price: "", sizeChart: "" }] }))}>Add option</Button></div>
               </div>
             ) : (
               <div className="sb-formgrid sb-formgrid--2">

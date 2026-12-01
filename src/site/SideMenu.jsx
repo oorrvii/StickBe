@@ -32,7 +32,7 @@ export default function SideMenu({ open, onClose, logoSrc, categories, settings,
   }, [open, onClose]);
 
   const go = (fn) => () => { onClose(); fn(); };
-  const shown = categories.filter((c) => c.items.length > 0);
+  const shown = categories;
 
   return (
     <div className={`sb2 sb-drawer${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}>
@@ -53,7 +53,7 @@ export default function SideMenu({ open, onClose, logoSrc, categories, settings,
             {shown.map((c) => (
               <li key={c.id}>
                 <button type="button" className="sb-drawer__cat" onClick={go(() => onSelectCategory(c.id))}>
-                  {c.label}<span>{c.items.length}</span>
+                  {c.label}<span>{c.items.length > 0 ? c.items.length : "Soon"}</span>
                 </button>
               </li>
             ))}

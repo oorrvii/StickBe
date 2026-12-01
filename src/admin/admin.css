@@ -80,3 +80,12 @@
 .sb-contentpage p { line-height: 1.7; white-space: pre-line; }
 .sb-contentpage ul { line-height: 1.7; padding-left: var(--sb-space-5, 24px); }
 .sb-radiorow { border: 0; margin: 0; padding: 0; display: flex; gap: var(--sb-space-5); flex-wrap: wrap; align-items: center; }
+.sb-adminsec__opt { display: grid; gap: var(--sb-space-3); padding: var(--sb-space-4); border: 1.5px solid var(--sb-lavender); border-radius: var(--sb-radius-md); background: var(--sb-white); }
+
+/* Bulk price changer */
+.sb-bulk { margin-bottom: var(--sb-space-5); }
+.sb-bulk h2 { margin: 0; }
+.sb-bulk__preview { display: grid; gap: var(--sb-space-3); }
+.sb-bulk__preview p { margin: 0; }
+.sb-bulk__preview ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.sb-bulk__skip { color: var(--sb-muted); }

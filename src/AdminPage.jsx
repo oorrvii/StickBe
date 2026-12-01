@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
-import { collection, getDocs, doc, setDoc, deleteDoc, updateDoc, query, orderBy, writeBatch } from "firebase/firestore";
+import { collection, getDocs, doc, deleteDoc, updateDoc, query, orderBy, writeBatch } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { CATEGORY_META } from "./categoryMeta.js";
 
@@ -76,7 +76,7 @@ function AdminLogin() {
     setBusy(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
+    } catch {
       setError("Incorrect email or password.");
     } finally {
       setBusy(false);
@@ -195,7 +195,7 @@ function ProductForm({ initial, onSave, onCancel }) {
     const cleanVariants = form.variants
       .filter((v) => v.label.trim() && v.price !== "")
       .map((v) => ({ label: v.label.trim(), price: Number(v.price) }));
-    const { extraImages, variants, ...rest } = form;
+    const { extraImages: _extraImages, variants: _variants, ...rest } = form;
     onSave({
       ...rest,
       price: Number(form.price),
@@ -377,16 +377,28 @@ function ProductsView() {
   const [filterCategory, setFilterCategory] = useState("all");
   const [search, setSearch] = useState("");
 
-  const loadProducts = async () => {
-    setLoading(true);
+  const fetchProducts = async () => {
     const snapshot = await getDocs(collection(db, "products"));
     const all = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
     all.sort((a, b) => (a.category || "").localeCompare(b.category || "") || (a.order ?? 0) - (b.order ?? 0));
-    setProducts(all);
+    return all;
+  };
+
+  const loadProducts = async () => {
+    setLoading(true);
+    setProducts(await fetchProducts());
     setLoading(false);
   };
 
-  useEffect(() => { loadProducts(); }, []);
+  useEffect(() => {
+    let alive = true;
+    fetchProducts().then((all) => {
+      if (!alive) return;
+      setProducts(all);
+      setLoading(false);
+    });
+    return () => { alive = false; };
+  }, []);
 
   // Jump to the form whenever Add/Edit opens
   const formRef = useRef(null);
@@ -524,19 +536,33 @@ function OrdersView() {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
 
-  const loadOrders = async () => {
-    setLoading(true);
+  const fetchOrders = async () => {
     try {
       const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
       const snapshot = await getDocs(q);
-      setOrders(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
     } catch (err) {
       console.error("Failed to load orders:", err);
+      return null;
     }
+  };
+
+  const loadOrders = async () => {
+    setLoading(true);
+    const list = await fetchOrders();
+    if (list) setOrders(list);
     setLoading(false);
   };
 
-  useEffect(() => { loadOrders(); }, []);
+  useEffect(() => {
+    let alive = true;
+    fetchOrders().then((list) => {
+      if (!alive) return;
+      if (list) setOrders(list);
+      setLoading(false);
+    });
+    return () => { alive = false; };
+  }, []);
 
   const toggleStatus = async (order) => {
     const nextStatus = order.status === "fulfilled" ? "new" : "fulfilled";

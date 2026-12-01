@@ -1,6 +1,6 @@
 // Everything the admin reads and writes about products, categories, pages and
 // site settings. Each write is small and explicit; nothing is ever deleted.
-import { collection, doc, getDoc, getDocs, runTransaction, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, runTransaction, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 
 export class CatalogError extends Error {}
@@ -27,6 +27,15 @@ export function createFirestoreCatalogService(database = db) {
     },
     async setProductStatus(slug, status) {
       await setDoc(productRef(slug), { status, updatedAt: Date.now() }, { merge: true });
+    },
+    // Only the price fields are written; every other field on the product is left as it is.
+    async bulkUpdatePrices(changes) {
+      const now = Date.now();
+      for (let i = 0; i < changes.length; i += 400) {
+        const batch = writeBatch(database);
+        for (const c of changes.slice(i, i + 400)) batch.set(productRef(c.slug), { ...c.patch, updatedAt: now }, { merge: true });
+        await batch.commit();
+      }
     },
     // A transaction, so an order placed at the same moment cannot be overwritten.
     async setStock(slug, stock) {

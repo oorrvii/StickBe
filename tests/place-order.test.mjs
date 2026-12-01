@@ -74,7 +74,7 @@ for (const [k, patch] of [["draft", { status: "draft" }], ["archived", { status:
 }
 console.log("ok: draft, archived and paused products can't be ordered");
 r = await call(db, good({ items: [{ slug: "pack", variantLabel: "Large", qty: 2 }], requestId: "req-66666666", customer: { ...customer, city: "Delhi", state: "Delhi" } }));
-assert.equal(r.status, 200); assert.equal(r.json.order.items[0].price, 90); assert.equal(r.json.order.deliveryFee, 40); assert.equal(r.json.order.total, 220);
+assert.equal(r.status, 200); assert.equal(r.json.order.items[0].price, 90); assert.equal(r.json.order.deliveryFee, 50); assert.equal(r.json.order.total, 230);
 console.log("ok: stock, minimum, unknown item, variants, non-Agra fee");
 
 db = fakeDb(baseProducts());
@@ -82,6 +82,14 @@ r = await call(db, good({ items: [{ slug: "panda", qty: 2 }], clientPrice: 1, re
 r = await call(db, good({ discountPercent: 10, requestId: "req-88888888" })); assert.equal(r.json.error, "PRICES_CHANGED");
 r = await call(db, good({ expectedTotal: 1, requestId: "req-99999999" })); assert.equal(r.json.error, "PRICES_CHANGED"); assert.equal(r.json.total, 160);
 console.log("ok: tampered prices rejected");
+
+// delivery fees come from settings/site too
+db = fakeDb(baseProducts(), { deliveryFeeAgra: 30, deliveryFeeOther: 70 });
+r = await call(db, good({ requestId: "req-fee-agra1" })); assert.equal(r.json.order.deliveryFee, 30, "Agra fee from settings");
+r = await call(db, good({ requestId: "req-fee-other", customer: { ...customer, city: "Pune", state: "Maharashtra" } })); assert.equal(r.json.order.deliveryFee, 70, "other fee from settings");
+db = fakeDb(baseProducts(), { deliveryFeeAgra: -5, deliveryFeeOther: "free" });
+r = await call(db, good({ requestId: "req-fee-bad01" })); assert.equal(r.json.order.deliveryFee, 20, "bad values fall back to the defaults");
+console.log("ok: delivery fees from settings");
 
 // sale comes from settings/site, never from the client
 const future = Date.now() + 86400000, past = Date.now() - 86400000;

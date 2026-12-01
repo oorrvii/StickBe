@@ -29,6 +29,7 @@ export function settingsToForm(s) {
     storyEyebrow: s.storyEyebrow, storyTitle: s.storyTitle, storyText: s.storyText,
     contactEmail: s.contactEmail || "", phone: s.phone || "", whatsapp: s.whatsapp || "", instagramHandle: s.instagramHandle || "",
     footerTagline: s.footerTagline, shippingNote: s.shippingNote || "",
+    deliveryFeeAgra: String(s.deliveryFeeAgra ?? 20), deliveryFeeOther: String(s.deliveryFeeOther ?? 50),
     saleOn: sale.active === true, salePercent: sale.percent ? String(sale.percent) : "", saleLabel: sale.label || "",
     saleFrom: toDay(sale.startsAt, false), saleTo: toDay(sale.endsAt, true),
   };
@@ -58,6 +59,14 @@ export function validateSettings(f) {
   if (trust.length === 0) errors.trustItems = "Keep at least one line.";
   else if (trust.some((t) => t.title.length > 60 || t.text.length > 140)) errors.trustItems = "Titles up to 60 and text up to 140 characters.";
 
+  const fee = (k, label) => {
+    const t = String(f[k]).trim();
+    if (!/^\d{1,4}$/.test(t) || Number(t) > 5000) { errors[k] = `Enter ${label} in whole rupees (0 for free).`; return null; }
+    return Number(t);
+  };
+  const feeAgra = fee("deliveryFeeAgra", "the delivery charge within Agra");
+  const feeOther = fee("deliveryFeeOther", "the delivery charge outside Agra");
+
   let sale = { active: false, percent: 0, label: "", startsAt: "", endsAt: "" };
   const pct = /^\d{1,2}$/.test(f.salePercent.trim()) ? Number(f.salePercent) : null;
   if (f.saleOn) {
@@ -81,6 +90,7 @@ export function validateSettings(f) {
       contactEmail: f.contactEmail.trim(), phone: f.phone.trim() ? digits10(f.phone) : "", whatsapp: f.whatsapp.trim() ? digits10(f.whatsapp) : "",
       instagramHandle: ig, instagramUrl: `https://instagram.com/${ig}`,
       footerTagline: f.footerTagline.trim(), shippingNote: f.shippingNote.trim(), sale,
+      deliveryFeeAgra: feeAgra, deliveryFeeOther: feeOther,
     },
   };
 }
