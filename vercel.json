@@ -1,8 +1,17 @@
+
 {
   "rewrites": [
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/product/:slug",
+      "destination": "/api/seo-page?slug=:slug"
+    },
+    {
+      "source": "/",
+      "destination": "/api/seo-page"
     },
     {
       "source": "/((?!api/).*)",
