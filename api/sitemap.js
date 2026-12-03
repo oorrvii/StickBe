@@ -1,4 +1,3 @@
-// /sitemap.xml: the home page, every published page and every product that is not a draft or archived.
 import { getDb } from "./_lib/firebaseAdmin.js";
 import { sitemapXml } from "../src/seo/seoLogic.js";
 
@@ -11,7 +10,12 @@ export function createHandler({ getDb: db = getDb } = {}) {
       for (const d of pages.docs) if (d.data().published === true) entries.push({ path: `/${d.id}`, lastmod: d.data().updatedAt });
       for (const d of products.docs) {
         const p = d.data();
-        if (p.status !== "draft" && p.status !== "archived") entries.push({ path: `/product/${encodeURIComponent(d.id)}`, lastmod: p.updatedAt });
+        if (!p.status || p.status === "published") {
+          entries.push({
+           path: `/product/${encodeURIComponent(p.slug || d.id)}`,
+           lastmod: p.updatedAt,
+          });
+        }
       }
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
