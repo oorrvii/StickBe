@@ -11,10 +11,30 @@ const hostOf = (req) => req.headers["x-forwarded-host"] || req.headers.host || "
 const protoOf = (req) => (String(hostOf(req)).startsWith("localhost") ? "http" : "https");
 
 async function siteHtml(req) {
-  const r = await fetch(`${protoOf(req)}://${hostOf(req)}/index.html`, { headers: { "x-sb-seo": "1" } });
+  const headers = { "x-sb-seo": "1" };
+
+  if (req.headers.cookie) {
+    headers.cookie = req.headers.cookie;
+  }
+
+  if (req.headers["x-vercel-protection-bypass"]) {
+    headers["x-vercel-protection-bypass"] =
+      req.headers["x-vercel-protection-bypass"];
+  }
+
+  const r = await fetch(
+    `${protoOf(req)}://${hostOf(req)}/index.html`,
+    { headers }
+  );
+
   if (!r.ok) throw new Error(`index.html ${r.status}`);
+
   const html = await r.text();
-  if (!html.includes('id="root"')) throw new Error("index.html looks wrong");
+
+  if (!html.includes('id="root"')) {
+    throw new Error("index.html looks wrong");
+  }
+
   return html;
 }
 
