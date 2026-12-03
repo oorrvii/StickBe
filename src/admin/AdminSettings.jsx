@@ -85,6 +85,38 @@ function SettingsForm({ service, initial }) {
           </div>
         </Card>
 
+                <Card padded className="sb-adminsec">
+          <h2>Search engine & social previews</h2>
+          <p className="sb-adminsec__hint">
+            Control how StickBe appears when people find or share your website.
+            Leave fields blank to use the default settings.
+          </p>
+          <Input
+            label="SEO title"
+            value={f.seoTitle}
+            onChange={set("seoTitle")}
+            error={E("seoTitle")}
+            maxLength={70}
+            hint="Maximum 70 characters."
+          />
+          <Textarea
+            label="SEO description"
+            rows={3}
+            value={f.seoDescription}
+            onChange={set("seoDescription")}
+            error={E("seoDescription")}
+            maxLength={160}
+            hint="Maximum 160 characters."
+          />
+          <Input
+            label="Social sharing image (optional)"
+            value={f.seoImage}
+            onChange={set("seoImage")}
+            error={E("seoImage")}
+            hint="Use /og-image.png or a full HTTPS image URL."
+          />
+        </Card>
+
         <Card padded className="sb-adminsec">
           <h2>Delivery charges</h2>
           <div className="sb-formgrid sb-formgrid--2">
@@ -115,7 +147,7 @@ export default function AdminSettings() {
         <div>
           <p className="sb-eyebrow">Settings</p>
           <h1>Settings</h1>
-          <p className="sb-account__lead">Sale, announcement, home page text and contact details.</p>
+          <p className="sb-account__lead">Sale, announcements, website content, contact details and SEO.</p>
         </div>
       </header>
       {error ? <Alert tone="error">We couldn't load settings. <Button size="sm" variant="secondary" onClick={retry}>Try again</Button></Alert>

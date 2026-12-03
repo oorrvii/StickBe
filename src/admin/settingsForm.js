@@ -32,6 +32,9 @@ export function settingsToForm(s) {
     deliveryFeeAgra: String(s.deliveryFeeAgra ?? 20), deliveryFeeOther: String(s.deliveryFeeOther ?? 50),
     saleOn: sale.active === true, salePercent: sale.percent ? String(sale.percent) : "", saleLabel: sale.label || "",
     saleFrom: toDay(sale.startsAt, false), saleTo: toDay(sale.endsAt, true),
+    seoTitle: s.seoTitle || "",
+    seoDescription: s.seoDescription || "",
+    seoImage: s.seoImage || "",
   };
 }
 
@@ -39,6 +42,22 @@ const digits10 = (v) => String(v).replace(/\D/g, "").slice(-10);
 
 export function validateSettings(f) {
   const errors = {};
+  const seoTitle = String(f.seoTitle || "").trim();
+  const seoDescription = String(f.seoDescription || "").trim();
+  const seoImage = String(f.seoImage || "").trim();
+
+if (seoTitle.length > 70) errors.seoTitle = "SEO title must be 70 characters or fewer.";
+if (seoDescription.length > 160) errors.seoDescription = "SEO description must be 160 characters or fewer.";
+
+if (
+  seoImage &&
+  !(
+    /^\/(?!\/)[^\s]*$/.test(seoImage) ||
+    /^https:\/\/[^\s]+$/i.test(seoImage)
+  )
+) {
+  errors.seoImage = "Use a site-relative image path or an HTTPS image URL.";
+}
   const need = (k, label, max) => {
     if (!String(f[k]).trim()) errors[k] = `Enter ${label}.`;
     else if (String(f[k]).length > max) errors[k] = `Keep this under ${max} characters.`;
@@ -91,6 +110,9 @@ export function validateSettings(f) {
       instagramHandle: ig, instagramUrl: `https://instagram.com/${ig}`,
       footerTagline: f.footerTagline.trim(), shippingNote: f.shippingNote.trim(), sale,
       deliveryFeeAgra: feeAgra, deliveryFeeOther: feeOther,
+      seoTitle,
+      seoDescription,
+      seoImage,
     },
   };
 }

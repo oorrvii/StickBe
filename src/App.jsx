@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams, useLocation, Routes, Route } from "react-
 import { AccountIcon } from "./CustomerAuth.jsx";
 import { AccountProvider, useAccount } from "./app/AccountContext.jsx";
 import { CatalogProvider, useCatalog } from "./shop/CatalogContext.jsx";
+import { homeMeta, isNoindexPath } from "./seo/seoLogic.js";
+import { useSeo } from "./seo/useSeo.js";
 import PageLayout from "./pages/PageLayout.jsx";
 import SignInPage from "./pages/SignInPage.jsx";
 import { AccountLayout, AccountOverview, AccountOrders, AccountOrderDetail, AccountAddresses, AccountProfile, AccountHelp } from "./pages/AccountPages.jsx";
@@ -206,6 +208,7 @@ function StickBeSite() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  useSeo(location.pathname === "/" ? homeMeta(settings) : null);
   const theme = getTheme(false);
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
   useEffect(() => {
@@ -552,6 +555,38 @@ const shareProduct = async (item) => {
     </div>
   );
 }
+
+
+function PrivateRouteSeo() {
+  const location = useLocation();
+  const path = location.pathname;
+
+  const isPrivate = isNoindexPath(path);
+
+  const pageTitle =
+    path === "/cart" ? "Your cart" :
+    path === "/sign-in" ? "Sign in" :
+    path === "/account" ? "Your account" :
+    path === "/wishlist" ? "Your wishlist" :
+    path.startsWith("/admin") ? "Admin" :
+    "Private page";
+
+  useSeo(
+    isPrivate
+      ? {
+          title: `${pageTitle} | StickBe`,
+          description: "Private StickBe account page.",
+          image: "https://stickbe.store/og-image.png",
+          path,
+          type: "website",
+        }
+      : null,
+    { noindex: isPrivate, priority: 2 }
+  );
+
+  return null;
+}
+
 export default function App() {
   const settings = useSiteSettings();
   const discountPercent = useSalePercent(settings);
@@ -560,6 +595,7 @@ export default function App() {
     <AccountProvider>
       <CatalogProvider>
         <SiteContext.Provider value={{ settings, discountPercent }}>
+        <PrivateRouteSeo />
         <Routes>
           <Route path="/" element={<StickBeSite />} />
           <Route path="/product/:productSlug" element={<StickBeSite />} />

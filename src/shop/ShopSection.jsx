@@ -4,7 +4,10 @@ import { Alert, EmptyState, Skeleton, Button } from "../ui/index.js";
 import ProductTile from "./ProductTile.jsx";
 import ProductDetail from "./ProductDetail.jsx";
 import Pagination from "./Pagination.jsx";
-import { SORTS, filterItems, sortItems } from "./shopLogic.js";
+import { SORTS, filterItems, sortItems, priceInfo } from "./shopLogic.js";
+import { useSeo } from "../seo/useSeo.js";
+import { productMeta, homeMeta } from "../seo/seoLogic.js";
+
 
 const PAGE_SIZE = 20;
 
@@ -48,6 +51,15 @@ export default function ShopSection({
   }, []);
 
   const opened = openSlug ? everyItem.find((i) => i.slug === openSlug) : null;
+  useSeo(
+  opened
+    ? productMeta(opened, {
+        price: priceInfo(opened, discountPercent).current,
+        categoryLabel: opened.categoryLabel,
+      })
+    : null,
+  { priority: 3 }
+);
 
   const openItem = (item) => {
     window.history.pushState({}, "", `/product/${encodeURIComponent(item.slug)}`);

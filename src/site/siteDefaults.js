@@ -27,6 +27,9 @@ export const DEFAULT_SETTINGS = {
   announcementOn: true,
   footerTagline: "Good things take time.",
   sale: DEFAULT_SALE,
+  seoTitle: "",
+  seoDescription: "",
+  seoImage: "",
   deliveryFeeAgra: DEFAULT_FEES.agra,
   deliveryFeeOther: DEFAULT_FEES.other,
 };

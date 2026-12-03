@@ -14,7 +14,14 @@ export function mergeSettings(remote) {
     }
   }
   // Strings here may be cleared on purpose, so blank is a real value.
-  for (const key of ["phone", "whatsapp", "shippingNote"]) {
+  for (const key of [
+  "phone",
+  "whatsapp",
+  "shippingNote",
+  "seoTitle",
+  "seoDescription",
+  "seoImage",
+]){
     if (typeof remote[key] === "string") merged[key] = remote[key].trim();
   }
   merged.announcementOn = remote.announcementOn !== false;
