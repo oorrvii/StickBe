@@ -6,6 +6,15 @@ export function createHandler({ getDb: db = getDb } = {}) {
     try {
       const database = db();
       const [products, pages] = await Promise.all([database.collection("products").get(), database.collection("pages").get()]);
+      console.log("Sitemap Firestore counts:", {
+      products: products.size,
+      pages: pages.size,
+      liveProducts: products.docs.filter((d) => {
+      const p = d.data();
+      return !p.status || p.status === "published";
+  }).length,
+  publishedPages: pages.docs.filter((d) => d.data().published === true).length,
+});
       const entries = [{ path: "/" }];
       for (const d of pages.docs) if (d.data().published === true) entries.push({ path: `/${d.id}`, lastmod: d.data().updatedAt });
       for (const d of products.docs) {
